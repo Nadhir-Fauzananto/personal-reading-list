@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5efe3;
+  --foreground: #2e2419;
+  --accent: #7a2e2e;
+  --muted: #e4d9c4;
+  --border: #c9b99a;
+}
+
+.dyslexic-mode, .dyslexic-mode * {
+  font-family: var(--font-dyslexic) !important;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --font-default-serif: var(--font-default-serif);
+  --font-dyslexic: var(--font-dyslexic);
+}
+
+.dark-mode {
+    --background: #1c1712;
+    --foreground: #ede3d0;
+    --accent: #c97b4a;
+    --muted: #2a2219;
+    --border: #4a3d2c;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not(.light-mode):not(.dark-mode) {
+    --background: #1c1712;
+    --foreground: #ede3d0;
+    --accent: #c97b4a;
+    --muted: #2a2219;
+    --border: #4a3d2c;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-default-serif)
 }
