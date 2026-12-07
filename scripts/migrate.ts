@@ -1,0 +1,42 @@
+// these are needed for Kysely for executing the migrations
+
+import * as path from "path";
+import { promises as fs } from "fs";
+import { Kysely, Migrator, FileMigrationProvider, PostgresDialect} from "kysely";
+import { Pool } from "pg";
+
+async function migrateToLatest() {
+    const db = new Kysely<any>({
+        dialect: new PostgresDialect({
+            pool: new Pool({ connectionString: process.env.DATABASE_URL })
+        })
+    });
+
+    const migrator = new Migrator({
+        db,
+        provider: new FileMigrationProvider({
+            fs,
+            path,
+            migrationFolder: path.join(__dirname, "../migrations")
+        })
+    });
+
+    const { error, results } = await migrator.migrateToLatest();
+
+    results?.forEach((it) => {
+        if (it.status === "Success") {
+            console.log(`Migration "${it.migrationName}" executed successfully`);
+        } else if (it.status === "Error") {
+            console.error(`Failed to execute migration "${it.migrationName}"`);
+        }
+    });
+
+    if (error) {
+        console.error("Migration failed:", error);
+        process.exit(1);
+    };
+
+    await db.destroy();
+}
+
+migrateToLatest();
