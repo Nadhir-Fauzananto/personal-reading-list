@@ -5,6 +5,7 @@ import { Kysely } from "kysely"
 import { KyselyAdapter, type Database as AuthDatabase } from "@auth/kysely-adapter"
 import { db } from "@/lib/db"
 import { verifyPassword } from "@/lib/password"
+import { seedShelves } from "@/lib/shelves"
 
 // the "Database" type intentionally models "id" / "createdAt" / "updatedAt" as
 // "Generated<T>" so app code (e.g. register.ts) can omit them on insert and let
@@ -76,6 +77,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 
             }
         return session
+        }
+    },
+    events: {
+        async createUser({ user }) {
+            if (user.id) {
+                await seedShelves(user.id)
+            }
         }
     },
     pages: {

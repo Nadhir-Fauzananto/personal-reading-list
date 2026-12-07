@@ -1,5 +1,16 @@
 import { db } from "@/lib/db"
 
+export async function seedShelves(userId: string) {
+    await db
+        .insertInto("Shelf")
+        .values([
+            {userId, name: "Planned", isDefault: true, position: 0},
+            {userId, name: "Currently Reading", isDefault: true, position: 1},
+            {userId, name: "Finished", isDefault: true, position: 2}
+        ])
+        .execute()
+}
+
 export async function getShelvesForUser(userId: string) {
     return db
         .selectFrom("Shelf")

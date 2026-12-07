@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db"
 import { hashPassword } from "@/lib/password"
+import { seedShelves } from "@/lib/shelves"
 import { z } from "zod"
 
 const RegisterSchema = z.object({
@@ -14,17 +15,6 @@ const RegisterSchema = z.object({
         message: "Passwords do not match",
         path: ["confirmPassword"]
     });
-
-export async function seedShelves(userId: string) {
-    await db
-        .insertInto("Shelf")
-        .values([
-            {userId, name: "Planned", isDefault: true, position: 0},
-            {userId, name: "Currently Reading", isDefault: true, position: 1},
-            {userId, name: "Finished", isDefault: true, position: 2}
-        ])
-        .execute()
-}
 
 export async function registerUser(formData: FormData) {
     if (process.env.ALLOW_REGISTRATION !== "true") {
