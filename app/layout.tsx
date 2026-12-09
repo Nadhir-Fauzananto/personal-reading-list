@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Sidebar />
           </Suspense>
         </nav>
-        <main id="main-content" className="flex-1">
+        <main id="main-content" className="flex-1 min-w-0">
           {children}
         </main>
         

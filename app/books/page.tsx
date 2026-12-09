@@ -10,6 +10,7 @@ import { GuestEntryCard } from "./guest-entry-card"
 import { getShelvesForUser } from "@/lib/shelves"
 import type { GuestEntry } from "@/lib/guest-data"
 import { Metadata } from "next"
+import { BookCoverSlideShow } from "@/app/book-cover-slideshow"
 
 export const metadata: Metadata = {title: "Bookshelf | My Reading List"}
 
@@ -20,6 +21,22 @@ const SORTS = [
     {value: "date-added", label: "Date added"},
     {value: "rating", label: "Rating"}
 ] as const
+
+async function BookSlideShow() {
+    await connection()
+    const session = await auth()
+
+    if (!session?.user?.id) {
+        return < BookCoverSlideShow books={getGuestReadingList()} visibleCount={6}/>
+    }
+
+    const entries = await getReadingList(session.user.id)
+    if (entries.length === 0) {
+        return null
+    }
+    return <BookCoverSlideShow books={entries} visibleCount={6}/>
+}
+
 function sortGuestEntries(entries: GuestEntry[], sort?: string) {
     const sorted = [...entries]
     switch (sort) {
@@ -200,14 +217,23 @@ export default function BooksPage({
     searchParams: Promise<{status?: string; author?: string; sort?: string; shelfId?: string}>
 }) {
     return (
-        <div className="p-4 sm:p-10 max-w-5xl space-y-6">
-            <h1 className="text-4xl font-bold">My Reading List</h1>
-            <Suspense fallback={<p>Loading filters...</p>}>
-                <BooksNav searchParams={searchParams} />
-            </Suspense>
-            <Suspense fallback={<p>Loading your reading list...</p>}>
-                <BooksList searchParams={searchParams} />
-            </Suspense>
+        <div className="p-4 sm:p-10 max-w-[90rem] space-y-6">
+            <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-10 space-y-8 lg:space-y-0">
+                <div className="space-y-8">
+                    <h1 className="text-4xl font-bold">My Reading List</h1>
+                    <Suspense fallback={<p>Loading filters...</p>}>
+                        <BooksNav searchParams={searchParams} />
+                    </Suspense>
+                    <Suspense fallback={<p>Loading your reading list...</p>}>
+                        <BooksList searchParams={searchParams} />
+                    </Suspense>
+                </div>
+                <div className="lg:justify-self-end">
+                    <Suspense fallback={null}>
+                        <BookSlideShow/>
+                    </Suspense>
+                </div>
+            </div>
         </div>
     )
 }
