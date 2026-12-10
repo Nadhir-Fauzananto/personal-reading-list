@@ -24,15 +24,16 @@ export function BookCoverSlideShow({
     books?: SlideshowBook[]
     visibleCount?: number}) {
     const [startIndex, setStartIndex] = useState(0)
-    const [isPaused, setIsPaused] = useState(false)
+    const [manuallyPaused, setManuallyPaused] = useState(false)
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+    const [isHovering, setIsHovering] = useState(false)
+    const [isFocusWithin, setIsFocusWithin] = useState(false)
+
+    const isPaused = manuallyPaused || prefersReducedMotion || isHovering || isFocusWithin
 
     useEffect(() => {
-        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        if (prefersReducedMotion) {
-            // one-time initial sync with a browser-only API, not a reactive loop
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            setIsPaused(true)
-        }
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setPrefersReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches)
     }, [])
 
     useEffect(() => {
@@ -56,18 +57,24 @@ export function BookCoverSlideShow({
     return (
         <div 
             className="space-y-5"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+            onFocus={() => setIsFocusWithin(true)}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setIsFocusWithin(false)
+                }
+            }}
         >
             <div className="flex items-center justify-around">
                 <p className="flex text-sm font-semibold text-foreground/70">From the sample library</p>
                 <button
                     type="button"
-                    onClick={() => setIsPaused((prev) => !prev)}
-                    aria-label={isPaused ? "Resume slideshow" : "Pause slideshow"}
+                    onClick={() => setManuallyPaused((prev) => !prev)}
+                    aria-label={manuallyPaused ? "Resume slideshow" : "Pause slideshow"}
                     className="text-foreground/60 hover:text-foreground cursor-pointer"
                 >
-                    {isPaused ? <Play size={16}/> : <Pause size={16}/>}
+                    {manuallyPaused ? <Play size={16}/> : <Pause size={16}/>}
                 </button>
             </div>
 
